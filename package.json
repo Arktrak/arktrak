@@ -1,0 +1,52 @@
+{
+  "name": "arktrak",
+  "productName": "Arktrak",
+  "version": "0.1.0",
+  "description": "A visual task board that your own AI keeps up to date over MCP.",
+  "main": "main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "mcp": "node mcp/server.js",
+    "test": "node test/all.mjs",
+    "pack:win": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "^26.0.0"
+  },
+  "author": "Arktrak contributors",
+  "build": {
+    "appId": "Arktrak",
+    "productName": "Arktrak",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**",
+      "mcp/**",
+      "assets/**",
+      "locales/**",
+      "LICENSE",
+      "!node_modules"
+    ],
+    "asarUnpack": [
+      "mcp/**"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "artifactName": "Arktrak-windows-x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Arktrak-Setup.${ext}"
+    }
+  }
+}

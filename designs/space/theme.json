@@ -1,0 +1,12 @@
+{
+  "name": "Space",
+  "description": "The whole app in living space: pages are stars, branches planets, sub-branches moons. Click to travel or fly the ship.",
+  "vars": {
+    "bg": "#03040a", "p": "#0a0e1c", "ink": "#eef3ff", "i2": "#c3cde6", "i3": "#95a1c2",
+    "ln": "#6f88c8", "hl": "#232c48", "acc": "#8fd0ff", "ai": "#03101c",
+    "rb": "rgba(10,15,32,.82)", "rbd": "#33436f", "rad": "10px", "lw": "1.2px",
+    "fh": "'Inter Tight',Inter,sans-serif", "hs": "16px", "hw": "700"
+  },
+  "conn": "round",
+  "motion": { "enter": "zoom", "wires": "flow", "hover": "glow" }
+}

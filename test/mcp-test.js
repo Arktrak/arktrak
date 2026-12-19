@@ -1,0 +1,33 @@
+// Drives the MCP server over stdio against a temporary board file.
+'use strict';
+const { spawn } = require('child_process');
+const path = require('path'), os = require('os'), fs = require('fs');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'arktrak-'));
+const board = path.join(tmp, 'board.json');
+const p = spawn(process.execPath, [path.join(__dirname, '..', 'mcp', 'server.js')], { env: { ...process.env, ARKTRAK_BOARD: board } });
+let out = '', id = 0; const waits = {};
+p.stdout.on('data', (d) => { out += d; let i; while ((i = out.indexOf('\n')) >= 0) { const m = JSON.parse(out.slice(0, i)); out = out.slice(i + 1); waits[m.id] && waits[m.id](m); } });
+const rpc = (method, params) => new Promise((r) => { const n = ++id; waits[n] = r; p.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: n, method, params }) + '\n'); });
+let fail = 0; const check = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'OK   ' : 'FAIL ') + n, c ? '' : x); };
+const call = async (name, args) => { const m = await rpc('tools/call', { name, arguments: args }); return (m.result.isError ? 'ERR ' : '') + m.result.content[0].text; };
+const read = () => JSON.parse(fs.readFileSync(board, 'utf8')), level = (l) => { const b = read(); b.level = l; fs.writeFileSync(board, JSON.stringify(b)); };
+(async () => {
+  const init = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '0' } });
+  p.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
+  check('handshake', init.result.serverInfo.name === 'arktrak' && init.result.protocolVersion === '2025-06-18');
+  check('tools listed', (await rpc('tools/list', {})).result.tools.length > 25);
+  check('empty board', /SETUP NOT DONE[\s\S]*The board is empty/.test(await call('get_board', {})));
+  await call('add_page', { title: 'YouTube', category: 'Content', agent: 'Claude' });
+  await call('add_branch', { page: 'YouTube', title: 'ShatterWell', tag: 'Channel', app: 'YouTube', app_domain: 'https://www.youtube.com/', agent: 'Claude' });
+  const id = (await call('add_item', { page: 'youtube', branch: 'shatter', text: 'Write 3 scripts', date: '2026-12-20', app: 'Google Docs', app_domain: 'docs.google.com', agent: 'Claude' })).match(/\[(m[^\]]+)\]/)[1];
+  check('names match loosely, domain cleaned', read().pages[0].br[0].dom === 'youtube.com' && read().pages[0].br[0].items.length === 1);
+  check('unknown branch refused', /^ERR No such branch/.test(await call('add_item', { page: 'YouTube', branch: 'Nope', text: 'x' })));
+  check('odd date refused', /^ERR date must look like/.test(await call('add_item', { page: 'YouTube', branch: 'ShatterWell', text: 'x', date: '20 Dec' })));
+  await call('complete_item', { id, agent: 'Codex' });
+  check('finished item listed', /\(done\) Write 3 scripts/.test(await call('list_items', { status: 'all' })));
+  check('log keeps text and names apart', read().log[0].k === 'finished “{x}”' && read().log[0].v.x === 'Write 3 scripts' && read().log[0].by === 'Codex');
+  await call('update_group', { group: 'content', title: 'Antigravity' }); check('heading renamed', read().pages[0].cat === 'Antigravity');
+  level('sug'); check('semi-automatic leaves a suggestion', /suggestion/.test(await call('add_item', { page: 'YouTube', branch: 'ShatterWell', text: 'An idea' })) && read().sugg.length === 1);
+  level('off'); check('manual refuses writing', /^ERR Automation is set to Manual/.test(await call('add_item', { page: 'YouTube', branch: 'ShatterWell', text: 'x' })));
+  p.kill(); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(fail ? 1 : 0);
+})();

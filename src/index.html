@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arktrak</title>
+<!-- The fonts come later than the app: a network that never answers must not keep the window black. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Black&family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif&family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="tour.css">
+</head>
+<body>
+<div id="amb" aria-hidden="true"></div>
+<div id="app">
+<header id="top">
+<div class="logo" id="logo"></div>
+<nav class="tabs" id="tabs" aria-label="Tabs" data-t="Tabs"></nav>
+<div class="sp"></div>
+<div class="ctl">
+<div class="seg" id="seg" role="group" aria-label="Level of detail" data-t="Level of detail"></div>
+<button class="btn ghost lvl" id="doneB"></button>
+<button class="btn lvl" id="lvl" title="Automation level" data-t="Automation level" aria-haspopup="true"></button>
+<button class="pil" id="pilot" role="switch"><span>Autopilot</span><i class="tog"></i></button>
+<button class="btn ic" id="gear" aria-label="Settings" title="Settings" data-t="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+</div>
+</header>
+<button class="btn ic ghost" id="menu" aria-label="Sidebar" title="Sidebar" data-t="Sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<aside id="side" aria-label="Pages" data-t="Pages"></aside>
+<main id="main"></main>
+</div>
+<div class="drawer" id="drawer" role="dialog" aria-label="Details" data-t="Details"></div>
+<div class="scrim" id="scrim"><div class="modal" role="dialog" aria-label="Settings" data-t="Settings"><nav class="mnav" id="mnav"></nav><div class="mbody" id="mbody"></div></div></div>
+<div class="pop" id="pop" hidden></div>
+<div id="toast" role="status"></div>
+<script src="../mcp/i18n.js"></script>
+<script src="../mcp/designs.js"></script>
+<script src="tour.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
