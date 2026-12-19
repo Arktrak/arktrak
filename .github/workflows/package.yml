@@ -1,0 +1,28 @@
+# Builds the Windows installer and the zip, and attaches them to the draft release of the version in package.json.
+# Started by hand. It never publishes: a person tests the files first.
+name: Package
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run pack:win
+      - name: Attach to the draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ] || { echo "$tag is not a draft release"; exit 1; }
+          cd dist
+          sha256sum Arktrak-Setup.exe Arktrak-windows-x64.zip
+          gh release upload "$tag" Arktrak-Setup.exe Arktrak-windows-x64.zip --clobber --repo "$GITHUB_REPOSITORY"

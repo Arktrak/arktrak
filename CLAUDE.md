@@ -24,3 +24,4 @@ A task board written by the user's own AI over MCP and watched by the user. Read
 - A branch can grow from the card above it or from one item (`from`).
 - Tests: `test/app.mjs` starts the hidden app and connects AIs (`withApp`, `connect`); `test/all.mjs` runs every suite, at most four windows at once (`withApp` waits its turn). `test/random-test.mjs` clicks and writes at random for a minute (`ARKTRAK_MINUTES`, `ARKTRAK_SEED`) and compares window and file; run it after larger changes. `ARKTRAK_APP=<path>/resources/app.asar npm test` tests a built package with its own server.
 - Environment for tests: `ARKTRAK_HOME` (data folder), `ARKTRAK_BOARD`, `ARKTRAK_DESKTOP`, `ARKTRAK_ASK_MS`.
+- Releases: make a draft release `v<version>`, run the `Package` workflow (`.github/workflows/package.yml`), test the files it attaches, then publish.
